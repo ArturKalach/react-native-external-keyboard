@@ -2,6 +2,12 @@
 
 On iOS, a physical keyboard moves between focus groups with `Tab` and between the elements of one group with `Ctrl + Tab`. This guide covers how views join groups: the `groupIdentifier` and `uniqueGroupIdentifier` props, `K.GroupIdentifierProvider`, `K.FocusGroup`, and `Keyboard.configure`. Android has no `focusGroupIdentifier`, so these settings have no effect there.
 
+| iOS | Android |
+| --- | --- |
+| <img src="../images/rnke-focus-group-ios.gif" height="400" alt="Native focus indicator on iOS" /> | <img src="../images/rnke-focus-group-android.gif" height="400" alt="Native focus indicator on Android" /> |
+
+
+
 ## How it works
 
 ### Tab stops on iOS

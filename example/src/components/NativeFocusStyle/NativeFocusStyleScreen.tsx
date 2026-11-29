@@ -1,9 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from 'react-native-external-keyboard';
+import {
+  Screen,
+  UIText,
+  colors,
+  fontFamily,
+  palette,
+  space,
+  typography,
+} from '../../ui';
 
-const RAIL = '#d8d8e0';
+// The halo is the subject here, so the cards sit on the white page: an azure stage would hide
+// the default iOS halo (system blue, 1.4:1 against azure). Each tint is 3:1 or more against white.
+const RAIL = colors.border.subtle;
 const SYSTEM_BLUE = '#0a84ff';
+const TINT_ORANGE = '#c2410c';
+const TINT_GREEN = '#15803d';
 
 type Variant = 'default' | 'tint' | 'expanded' | 'custom';
 
@@ -23,22 +36,22 @@ const CARDS: {
   {
     variant: 'tint',
     title: 'tintColor',
-    code: 'tintColor="#ff7a00"',
-    accent: '#ff7a00',
-    tintProp: '#ff7a00',
+    code: `tintColor="${TINT_ORANGE}"`,
+    accent: TINT_ORANGE,
+    tintProp: TINT_ORANGE,
   },
   {
     variant: 'expanded',
     title: 'Expanded halo',
     code: 'haloExpendX={16} haloExpendY={16}',
-    accent: '#34c759',
-    tintProp: '#34c759',
+    accent: TINT_GREEN,
+    tintProp: TINT_GREEN,
   },
   {
     variant: 'custom',
     title: 'Custom ring',
     code: 'haloEffect={false} + focusStyle',
-    accent: '#ff2d55',
+    accent: palette.ink,
   },
 ];
 
@@ -94,15 +107,7 @@ export const NativeFocusStyleScreen = () => {
   const cometColor = focused != null ? CARDS[focused]!.accent : SYSTEM_BLUE;
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.screenContent}
-    >
-      <Text style={styles.intro}>
-        Tab through the buttons — each shows a different native focus halo. iOS
-        draws the halo; Android shows its system highlight.
-      </Text>
-
+    <Screen description="Tab through the buttons: each shows a different native focus halo. iOS draws the halo; Android shows its system highlight.">
       <View style={styles.body}>
         {/* Left rail with a comet that follows the focused button. */}
         <View style={styles.rail}>
@@ -158,11 +163,11 @@ export const NativeFocusStyleScreen = () => {
         </View>
       </View>
 
-      <Text style={styles.footnote}>
+      <UIText variant="caption" tone="secondary">
         The comet on the left tracks keyboard focus; the halo around each button
         is the native effect those props produce.
-      </Text>
-    </ScrollView>
+      </UIText>
+    </Screen>
   );
 };
 
@@ -207,25 +212,13 @@ const HaloCard = ({
         focused && { backgroundColor: accent + '14', borderColor: accent },
       ]}
     >
-      <Text style={[styles.cardTitle, focused && { color: accent }]}>
-        {title}
-      </Text>
+      <Text style={styles.cardTitle}>{title}</Text>
       <Text style={styles.cardCode}>{code}</Text>
     </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#f2f2f7' },
-  screenContent: { padding: 16 },
-
-  intro: {
-    fontSize: 13.5,
-    color: '#3c3c43',
-    lineHeight: 19,
-    marginBottom: 18,
-  },
-
   body: { flexDirection: 'row' },
   rail: { width: RAIL_W, height: nodeY(CARDS.length - 1) + CARD_H / 2 },
   railLine: {
@@ -244,7 +237,7 @@ const styles = StyleSheet.create({
     height: DOT_R * 2,
     borderRadius: DOT_R,
     borderWidth: 2,
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface.page,
   },
   comet: {
     position: 'absolute',
@@ -260,8 +253,8 @@ const styles = StyleSheet.create({
     height: DOT_R * 2,
     borderRadius: DOT_R,
     borderWidth: 3,
-    borderColor: '#ffffff',
-    shadowColor: '#000000',
+    borderColor: palette.white,
+    shadowColor: palette.ink,
     shadowOpacity: 0.5,
     shadowRadius: 7,
     shadowOffset: { width: 0, height: 0 },
@@ -273,25 +266,22 @@ const styles = StyleSheet.create({
     height: CARD_H,
     borderRadius: CARD_RADIUS,
     borderWidth: 2,
-    borderColor: '#e5e5ea',
-    backgroundColor: '#ffffff',
+    borderColor: colors.border.strong,
+    backgroundColor: colors.surface.card,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
+    gap: space.xs + 1,
   },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: '#1c1c1e' },
-  cardCode: { fontFamily: 'Courier', fontSize: 12.5, color: '#8e8e93' },
+  cardTitle: { ...typography.title, color: colors.text.primary },
+  cardCode: {
+    fontFamily: fontFamily.mono,
+    fontSize: 12.5,
+    color: colors.text.secondary,
+  },
 
   customRing: {
     borderWidth: 3,
-    borderColor: '#ff2d55',
-    backgroundColor: '#ffffff',
-  },
-
-  footnote: {
-    marginTop: 18,
-    fontSize: 12.5,
-    color: '#8e8e93',
-    lineHeight: 17,
+    borderColor: palette.ink,
+    backgroundColor: colors.surface.card,
   },
 });

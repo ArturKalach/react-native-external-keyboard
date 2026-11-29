@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import {
-  Animated,
-  Easing,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { K, Pressable } from 'react-native-external-keyboard';
 import type { BaseKeyboardViewType } from 'react-native-external-keyboard';
+import {
+  Screen,
+  Stage,
+  UIText,
+  colors,
+  fontFamily,
+  palette,
+  radius,
+  tileStyle,
+} from '../../ui';
 
-const ACCENT = '#5856d6'; // the custom order path / visited cells
-const FOCUS = '#34c759'; // the cell that currently holds focus
-const RAIL = '#d8d8e0';
+const ACCENT = colors.state.accent; // the walked part of the order path
+const RAIL = colors.border.onStageSubtle;
 
 // Fixed grid metrics so we can place cells + draw the path without measuring.
 const CELL = 84;
@@ -106,21 +108,18 @@ export const FocusOrderAnimatedScreen = () => {
   };
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.screenContent}
-    >
-      <View style={styles.intro}>
-        <Text style={styles.introText}>
-          The cells are numbered in <Text style={styles.bold}>focus order</Text>{' '}
-          — but they're arranged in a spiral, not reading order. Each cell links
+    <Screen
+      description={
+        <UIText variant="description" tone="secondary">
+          The cells are numbered in <Text style={styles.bold}>focus order</Text>
+          , but they're arranged in a spiral, not reading order. Each cell links
           to the next with <Text style={styles.code}>orderForward</Text> /{' '}
           <Text style={styles.code}>orderBackward</Text>, so Tab follows the
           numbers 1 → 9 instead of going row by row.
-        </Text>
-      </View>
-
-      <View style={styles.stage}>
+        </UIText>
+      }
+    >
+      <Stage style={styles.stage}>
         <View style={{ width: GRID, height: GRID }}>
           {/* Path connectors (under the cells). */}
           {STOPS.slice(0, -1).map((s, i) => {
@@ -184,13 +183,13 @@ export const FocusOrderAnimatedScreen = () => {
             <View style={styles.cometCore} />
           </Animated.View>
         </View>
-      </View>
+      </Stage>
 
-      <Text style={styles.footnote}>
+      <UIText variant="caption" tone="secondary">
         Press Tab / Shift+Tab to walk the spiral order, or tap a cell to focus
         it. The highlight follows real focus events.
-      </Text>
-    </ScrollView>
+      </UIText>
+    </Screen>
   );
 };
 
@@ -260,9 +259,8 @@ const Cell = ({
         haloEffect={false}
         defaultFocusHighlightEnabled={false}
         style={[
+          tileStyle(visited ? 'target' : 'default', { focused: current }),
           styles.cell,
-          visited && styles.cellVisited,
-          current && styles.cellCurrent,
         ]}
       >
         {current ? (
@@ -287,86 +285,51 @@ const Cell = ({
             ]}
           />
         ) : null}
-        <Text
-          style={[
-            styles.cellNumber,
-            visited && { color: ACCENT },
-            current && { color: FOCUS },
-          ]}
-        >
+        <Text style={[styles.cellNumber, current && styles.onLight]}>
           {step}
         </Text>
-        <Text style={styles.cellTag}>order {step}</Text>
+        <Text style={[styles.cellTag, current && styles.onLightMuted]}>
+          order {step}
+        </Text>
       </Pressable>
     </Animated.View>
   );
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#f2f2f7' },
-  screenContent: { padding: 16 },
-
-  intro: {
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 16,
-  },
-  introText: { fontSize: 14, color: '#3c3c43', lineHeight: 20 },
-  bold: { fontWeight: '700', color: '#000000' },
+  bold: { fontWeight: '700', color: colors.text.primary },
   code: {
-    fontFamily: 'Courier',
+    fontFamily: fontFamily.mono,
     fontWeight: '700',
-    color: ACCENT,
+    color: colors.text.accent,
     fontSize: 13,
   },
 
-  stage: { alignItems: 'center', justifyContent: 'center', paddingVertical: 8 },
+  stage: { alignItems: 'center', justifyContent: 'center' },
 
   segment: { position: 'absolute', borderRadius: TH / 2 },
 
   cellWrap: { position: 'absolute', width: CELL, height: CELL, zIndex: 1 },
   cellWrapTop: { zIndex: 2 },
-  cell: {
-    width: CELL,
-    height: CELL,
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: '#e5e5ea',
-    backgroundColor: '#ffffff',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000000',
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  cellVisited: { borderColor: ACCENT, backgroundColor: '#f1f0fb' },
-  cellCurrent: {
-    borderColor: FOCUS,
-    backgroundColor: '#ffffff',
-    shadowColor: FOCUS,
-    shadowOpacity: 0.4,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 5,
-  },
-  cellNumber: { fontSize: 30, fontWeight: '800', color: '#1c1c1e' },
+  cell: { width: CELL, height: CELL, borderRadius: radius.lg },
+  cellNumber: { fontSize: 30, fontWeight: '800', color: colors.text.onStage },
   cellTag: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '600',
-    color: '#aeaeb2',
+    color: colors.text.onStageMuted,
     letterSpacing: 0.3,
   },
+  onLight: { color: colors.text.primary },
+  onLightMuted: { color: colors.text.secondary },
   pulseRing: {
     position: 'absolute',
     top: -2,
     left: -2,
     right: -2,
     bottom: -2,
-    borderRadius: 18,
+    borderRadius: radius.lg + 2,
     borderWidth: 3,
-    borderColor: FOCUS,
+    borderColor: colors.state.focusRing,
   },
 
   comet: {
@@ -382,20 +345,13 @@ const styles = StyleSheet.create({
     width: DOT_R * 2,
     height: DOT_R * 2,
     borderRadius: DOT_R,
-    backgroundColor: FOCUS,
+    backgroundColor: ACCENT,
     borderWidth: 3,
-    borderColor: '#ffffff',
-    shadowColor: FOCUS,
+    borderColor: palette.ink,
+    shadowColor: ACCENT,
     shadowOpacity: 0.9,
     shadowRadius: 9,
     shadowOffset: { width: 0, height: 0 },
     elevation: 9,
-  },
-
-  footnote: {
-    marginTop: 18,
-    fontSize: 12.5,
-    color: '#8e8e93',
-    lineHeight: 17,
   },
 });

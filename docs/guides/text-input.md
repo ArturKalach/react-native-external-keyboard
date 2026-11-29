@@ -4,7 +4,7 @@
 
 | iOS | Android |
 | --- | --- |
-| <img src="../images/keyboard-input-ios.gif" height="400" alt="Keyboard text input on iOS" /> | <img src="../images/keyboard-input-android.gif" height="400" alt="Keyboard text input on Android" /> |
+| <img src="../images/rnke-text-input-ios.gif" height="400" alt="Keyboard text input on iOS" /> | <img src="../images/rnke-text-input-android.gif" height="400" alt="Keyboard text input on Android" /> |
 
 ## How it works
 

@@ -2,7 +2,9 @@
 
 `K.Guide` is a view that redirects focus to another component: focus that enters the guide moves on to the view whose `orderId` is set in `to`. It is an alternative way to manage focus order, where one guide covers every move into an area instead of [link props](./focus-order.md#links-between-views) on each view.
 
-<!-- GIF table -->
+| iOS | Android |
+| --- | --- |
+| <img src="../images/rnke-focus-guide-ios.gif" height="400" alt="Focus order on iOS" /> | <img src="../images/rnke-focus-guide-android.gif" height="400" alt="Focus order on Android" /> |
 
 It is the React Native counterpart of iOS `UIFocusGuide`, also available on Android, which has no native equivalent.
 

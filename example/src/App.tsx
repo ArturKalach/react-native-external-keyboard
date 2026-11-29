@@ -1,6 +1,6 @@
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Home } from './screens/Home/Home';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {
@@ -31,20 +31,22 @@ import { ProgrammaticFocusScreen } from './components/ProgrammaticFocus/Programm
 import { FocusOrderAnimatedScreen } from './components/FocusOrderAnimated/FocusOrderAnimatedScreen';
 import { KeyboardPressableShowcaseScreen } from './components/KeyboardPressableShowcase/KeyboardPressableShowcaseScreen';
 import { KeyboardInputScreen } from './components/KeyboardInputFocusType/KeyboardInputScreen';
+import { KeyboardInputLegacyScreen } from './components/KeyboardInputFocusType/KeyboardInputLegacyScreen';
 import { OrderMaze } from './components/OrderMaze/OrderMaze';
 import { withDemoNav } from './components/DemoNav/DemoNav';
 import { FocusSandbox } from './components/FocusSandbox/FocusSandbox';
 import { FocusGuideScreen } from './components/FocusGuide/FocusGuideScreen';
 import { FocusGuideDemoScreen } from './components/FocusGuide/FocusGuideDemoScreen';
 import { KeyboardGroupingScreen } from './components/KeyboardGrouping/KeyboardGroupingScreen';
-import { Pressable } from 'react-native-external-keyboard';
-import { ANDROID_FOCUS_STYLE } from './constants/styles';
+import { KeyboardGroupingDemoScreen } from './components/KeyboardGrouping/KeyboardGroupingDemoScreen';
+import { Badge, Divider, ListRow, Section, colors, radius, space } from './ui';
 
 type NavItem = {
   name: string;
   title: string;
   description: string;
-  color: string;
+  /** Previous design of a demo, listed next to it and left out of the demo numbering. */
+  legacy?: boolean;
 };
 
 type NavGroup = {
@@ -60,37 +62,42 @@ const NAV_GROUPS: NavGroup[] = [
         name: 'KeyboardPressableShowcase',
         title: 'Pressable Focus',
         description: 'Focus × press across render modes',
-        color: '#0A84FF',
       },
       {
         name: 'NativeFocusStyle',
         title: 'Focus Styling',
         description: 'Native halo, tint & custom ring',
-        color: '#FF2D55',
       },
       {
         name: 'ProgrammaticFocus',
         title: 'Programmatic Focus',
         description: 'Jump focus imperatively with ref.focus()',
-        color: '#5856D6',
       },
       {
         name: 'KeyboardInput',
         title: 'TextInput',
         description: 'focusType — navigate, then edit',
-        color: '#30B0C7',
+      },
+      {
+        name: 'KeyboardInputLegacy',
+        title: 'TextInput (legacy)',
+        description: 'Previous design of the focusType demo',
+        legacy: true,
       },
       {
         name: 'FocusOrderAnimated',
         title: 'Focus Order',
         description: 'Custom Tab order traced along a spiral',
-        color: '#AF52DE',
       },
       {
         name: 'FocusGuideDemo',
         title: 'Focus Guide',
         description: 'Redirect keyboard focus to a chosen view',
-        color: '#3454D1',
+      },
+      {
+        name: 'KeyboardGroupingDemo',
+        title: 'Focus Groups',
+        description: 'Tab between groups, Ctrl+Tab inside one',
       },
     ],
   },
@@ -101,61 +108,51 @@ const NAV_GROUPS: NavGroup[] = [
         name: 'Details',
         title: 'Components',
         description: 'Buttons, inputs, modals & key tracker',
-        color: '#007AFF',
       },
       {
         name: 'FocusOrder',
         title: 'Focus Order',
         description: 'Custom keyboard navigation ordering',
-        color: '#34C759',
       },
       {
         name: 'FocusLock',
         title: 'Focus Lock',
         description: 'Trap keyboard focus within a region',
-        color: '#FF9500',
       },
       {
         name: 'PressableTest',
         title: 'Pressables',
         description: 'Test pressable and touchable variants',
-        color: '#5856D6',
       },
       {
         name: 'KeyboardPressable',
         title: 'Keyboard Pressable',
         description: 'children, renderContent & renderFocusable',
-        color: '#0A84FF',
       },
       {
         name: 'ListTest',
         title: 'Lists',
         description: 'Focusable scrollable list',
-        color: '#AF52DE',
       },
       {
         name: 'ComponentsPlayground',
         title: 'Components Playground',
         description: 'Focus, key press, halo & lockFocus',
-        color: '#FF3B30',
       },
       {
         name: 'FocusSandbox',
         title: 'Focus Sandbox',
         description: 'Tab order across nine content shapes',
-        color: '#8E8E93',
       },
       {
         name: 'FocusGuide',
         title: 'Focus Guide Cases',
         description: 'Grid, stacked guides, long list, modes',
-        color: '#FB7185',
       },
       {
         name: 'KeyboardGrouping',
         title: 'Keyboard Grouping',
         description: 'iOS focus groups: Tab vs Ctrl+Tab',
-        color: '#30B0C7',
       },
     ],
   },
@@ -169,42 +166,41 @@ function HomeScreen({ navigation }: { navigation: NavigationProp<any> }) {
         style={styles.scroll}
       >
         {NAV_GROUPS.map((group) => (
-          <View key={group.group} style={styles.section}>
-            <Text style={styles.sectionTitle}>{group.group.toUpperCase()}</Text>
+          <Section key={group.group} title={group.group} label>
             <View style={styles.sectionCard}>
               {group.items.map((item, index) => (
                 <View key={item.name}>
-                  <Pressable
-                    defaultFocusHighlightEnabled={false}
-                    focusStyle={ANDROID_FOCUS_STYLE}
-                    style={({ pressed }) => [
-                      styles.navItem,
-                      pressed && styles.navItemPressed,
-                    ]}
+                  <ListRow
+                    title={item.title}
+                    description={item.description}
                     onPress={() => navigation.navigate(item.name)}
-                  >
-                    <View
-                      style={[styles.navDot, { backgroundColor: item.color }]}
-                    >
-                      {group.group === 'Demos' && (
-                        <Text style={styles.navDotNumber}>{index + 1}</Text>
-                      )}
-                    </View>
-                    <View style={styles.navTextContainer}>
-                      <Text style={styles.navTitle}>{item.title}</Text>
-                      <Text style={styles.navDescription}>
-                        {item.description}
-                      </Text>
-                    </View>
-                    <Text style={styles.navChevron}>{'›'}</Text>
-                  </Pressable>
-                  {index < group.items.length - 1 && (
-                    <View style={styles.separator} />
-                  )}
+                    leading={
+                      group.group === 'Demos' && !item.legacy ? (
+                        <Badge
+                          value={
+                            group.items
+                              .slice(0, index + 1)
+                              .filter((i) => !i.legacy).length
+                          }
+                          tone="active"
+                          size="lg"
+                          shape="square"
+                        />
+                      ) : (
+                        <Badge
+                          value={item.title.charAt(0)}
+                          tone="dark"
+                          size="lg"
+                          shape="square"
+                        />
+                      )
+                    }
+                  />
+                  {index < group.items.length - 1 && <Divider inset={64} />}
                 </View>
               ))}
             </View>
-          </View>
+          </Section>
         ))}
       </ScrollView>
     </SafeAreaView>
@@ -244,6 +240,10 @@ const FocusOrderAnimatedDemo = withDemoNav(
   'FocusOrderAnimated'
 );
 const FocusGuideDemo = withDemoNav(FocusGuideDemoScreen, 'FocusGuideDemo');
+const KeyboardGroupingDemo = withDemoNav(
+  KeyboardGroupingDemoScreen,
+  'KeyboardGroupingDemo'
+);
 
 const Stack = createNativeStackNavigator();
 
@@ -367,6 +367,11 @@ export function App() {
             options={{ title: 'Focus Guide' }}
           />
           <Stack.Screen
+            name="KeyboardGroupingDemo"
+            component={KeyboardGroupingDemo}
+            options={{ title: 'Focus Groups' }}
+          />
+          <Stack.Screen
             name="KeyboardPressableShowcase"
             component={KeyboardPressableShowcaseDemo}
             options={{ title: 'Keyboard Pressable' }}
@@ -375,6 +380,11 @@ export function App() {
             name="KeyboardInput"
             component={KeyboardInputDemo}
             options={{ title: 'Keyboard Input' }}
+          />
+          <Stack.Screen
+            name="KeyboardInputLegacy"
+            component={KeyboardInputLegacyScreen}
+            options={{ title: 'Keyboard Input (legacy)' }}
           />
           <Stack.Screen name="Maze" component={MazeScreen} />
         </Stack.Navigator>
@@ -385,50 +395,13 @@ export function App() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  safeArea: { flex: 1, backgroundColor: '#f2f2f7' },
-  scroll: { flex: 1, backgroundColor: '#f2f2f7' },
-  scrollContent: { padding: 16, gap: 8 },
-  container: { flex: 1, backgroundColor: '#f2f2f7' },
-
-  section: { gap: 6 },
-  sectionTitle: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#6b6b6b',
-    marginLeft: 16,
-    letterSpacing: 0.5,
-  },
+  safeArea: { flex: 1, backgroundColor: colors.surface.subtle },
+  scroll: { flex: 1, backgroundColor: colors.surface.subtle },
+  scrollContent: { padding: space.lg, gap: space.xl },
+  container: { flex: 1, backgroundColor: colors.surface.subtle },
   sectionCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
+    backgroundColor: colors.surface.card,
+    borderRadius: radius.md,
     overflow: 'hidden',
-  },
-
-  navItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 12,
-    backgroundColor: '#ffffff',
-  },
-  navItemPressed: { backgroundColor: '#f2f2f7' },
-  navDot: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  navDotNumber: { color: '#ffffff', fontSize: 16, fontWeight: '800' },
-  navTextContainer: { flex: 1, gap: 2 },
-  navTitle: { fontSize: 16, fontWeight: '500', color: '#000000' },
-  navDescription: { fontSize: 13, color: '#8e8e93' },
-  navChevron: { fontSize: 22, color: '#c7c7cc', lineHeight: 26 },
-
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: '#e5e5ea',
-    marginLeft: 64,
   },
 });

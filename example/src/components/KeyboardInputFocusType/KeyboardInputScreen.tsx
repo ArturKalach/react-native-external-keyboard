@@ -1,18 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { K } from 'react-native-external-keyboard';
 import {
-  Animated,
-  Easing,
-  Pressable as RNPressable,
-  StyleSheet,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
-import { KeyboardExtendedInput } from 'react-native-external-keyboard';
+  Pill,
+  Screen,
+  Segmented,
+  Stage,
+  UIText,
+  colors,
+  fontFamily,
+  palette,
+  radius,
+  space,
+} from '../../ui';
 
-const NAV = '#34c759'; // keyboard navigation focus
-const EDIT = '#5856d6'; // editing (cursor in the field)
-const RAIL = '#d8d8e0';
+const NAV = colors.state.focus; // keyboard navigation focus: platinum rail mark
+const EDIT = colors.state.accent; // editing (cursor in the field): amber
+// Fill of a navigated or editing field. The field stays dark in every state, so the TextInput's
+// own props (text and placeholder color) never change on focus, like in the legacy screen:
+// on iOS 26, re-rendering the input while Tab moves focus can send focus out of the form.
+// White text on it is 8.9:1, the placeholder 7:1.
+const FIELD_ACTIVE = 'rgba(7,7,7,0.25)';
 
 const FIELD_H = 76;
 const GAP = 14;
@@ -95,42 +103,29 @@ export const KeyboardInputScreen = () => {
   const editing = editIndex != null;
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.screenContent}
+    <Screen
+      description={
+        <UIText variant="description" tone="secondary">
+          <Text style={styles.code}>K.Input</Text> joins the Tab order without
+          trapping it. <Text style={styles.bold}>focusType</Text> controls how
+          it takes focus: navigate with Tab, then edit.
+        </UIText>
+      }
     >
-      <View style={styles.intro}>
-        <Text style={styles.introText}>
-          A <Text style={styles.code}>KeyboardExtendedInput</Text> joins the Tab
-          order without trapping it. <Text style={styles.bold}>focusType</Text>{' '}
-          controls how it takes focus — navigate with Tab, then edit.
-        </Text>
+      <View style={styles.picker}>
+        <Segmented
+          label="focusType"
+          code
+          options={FOCUS_TYPES.map((f) => ({ value: f.key }))}
+          value={focusType}
+          onChange={pickType}
+        />
+        <UIText variant="caption" tone="secondary">
+          {blurb}
+        </UIText>
       </View>
 
-      <View collapsable={false} style={styles.segmented}>
-        {FOCUS_TYPES.map((f) => {
-          const selected = f.key === focusType;
-          return (
-            <RNPressable
-              key={f.key}
-              onPress={() => pickType(f.key)}
-              style={[styles.segment, selected && styles.segmentActive]}
-            >
-              <Text
-                style={[
-                  styles.segmentText,
-                  selected && styles.segmentTextActive,
-                ]}
-              >
-                {f.key}
-              </Text>
-            </RNPressable>
-          );
-        })}
-      </View>
-      <Text style={styles.blurb}>{blurb}</Text>
-
-      <View style={styles.form}>
+      <Stage style={styles.form}>
         {/* Left rail with a comet that follows the focused field. */}
         <View style={styles.rail}>
           <View style={styles.railLine} />
@@ -142,7 +137,7 @@ export const KeyboardInputScreen = () => {
                 key={i}
                 style={[
                   styles.node,
-                  { top: nodeY(i) - DOT_R, borderColor: active ? color : RAIL },
+                  { top: nodeY(i) - DOT_R },
                   active && { backgroundColor: color },
                 ]}
               />
@@ -198,14 +193,14 @@ export const KeyboardInputScreen = () => {
             />
           ))}
         </View>
-      </View>
+      </Stage>
 
-      <Text style={styles.footnote}>
-        Green = keyboard focus (navigated), indigo = editing. With{' '}
-        <Text style={styles.code}>press</Text>, the field highlights on Tab but
-        only captures keystrokes after you press Return.
-      </Text>
-    </ScrollView>
+      <UIText variant="caption" tone="secondary">
+        White outline = keyboard focus (navigated), amber outline = editing.
+        With <Text style={styles.code}>press</Text>, the field highlights on Tab
+        but only captures keystrokes after Return.
+      </UIText>
+    </Screen>
   );
 };
 
@@ -252,10 +247,6 @@ const Field = ({
         editing && styles.fieldEditing,
       ]}
     >
-      {/* iOS 26 can need a layout change for Tab to reach the next field — here,
-          KeyboardExtendedInput must render visually last (see
-          docs/guides/ios-26-textinput-tab-order.md). Don't move StatePill after it or
-          reorder via row-reverse; both reintroduce the bug. */}
       <StatePill navFocused={navFocused} editing={editing} />
 
       {navFocused && !editing ? (
@@ -283,13 +274,13 @@ const Field = ({
 
       <View style={styles.fieldMain}>
         <Text style={styles.fieldLabel}>{label}</Text>
-        <KeyboardExtendedInput
+        <K.Input
           focusType={focusType}
           blurType="auto"
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor="#b8b8bf"
+          placeholderTextColor={colors.text.onStageMuted}
           keyboardType={keyboardType}
           autoCapitalize="none"
           autoCorrect={false}
@@ -311,24 +302,16 @@ const StatePill = ({
   navFocused: boolean;
   editing: boolean;
 }) => {
-  if (editing) {
-    return (
-      <View style={[styles.pill, { backgroundColor: EDIT }]}>
-        <Caret />
-        <Text style={styles.pillText}>editing</Text>
-      </View>
-    );
-  }
-  if (navFocused) {
-    return (
-      <View style={[styles.pill, { backgroundColor: NAV }]}>
-        <Text style={styles.pillText}>navigated</Text>
-      </View>
-    );
-  }
+  // One View in every state, vertically centred in the row, so a state change updates
+  // this element in place instead of remounting it or moving it in the layout.
   return (
-    <View style={[styles.pill, styles.pillIdle]}>
-      <Text style={styles.pillIdleText}>idle</Text>
+    <View style={styles.statePill}>
+      {editing ? <Caret /> : null}
+      <Pill
+        label={editing ? 'editing' : navFocused ? 'navigated' : 'idle'}
+        tone={editing ? 'accent' : navFocused ? 'light' : 'dark'}
+        style={styles.pill}
+      />
     </View>
   );
 };
@@ -357,54 +340,15 @@ const Caret = () => {
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#f2f2f7' },
-  screenContent: { padding: 16 },
-
-  intro: {
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 14,
-  },
-  introText: { fontSize: 14, color: '#3c3c43', lineHeight: 20 },
-  bold: { fontWeight: '700', color: '#000000' },
-  code: { fontFamily: 'Courier', fontWeight: '700', color: EDIT, fontSize: 13 },
-
-  segmented: {
-    flexDirection: 'row',
-    backgroundColor: '#e6e6ec',
-    borderRadius: 10,
-    padding: 3,
-    gap: 3,
-  },
-  segment: {
-    flex: 1,
-    paddingVertical: 9,
-    borderRadius: 7,
-    alignItems: 'center',
-  },
-  segmentActive: {
-    backgroundColor: '#ffffff',
-    shadowColor: '#000000',
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 1 },
-  },
-  segmentText: {
-    fontFamily: 'Courier',
-    fontSize: 14,
+  bold: { fontWeight: '700', color: colors.text.primary },
+  code: {
+    fontFamily: fontFamily.mono,
     fontWeight: '700',
-    color: '#8e8e93',
+    color: colors.text.accent,
+    fontSize: 13,
   },
-  segmentTextActive: { color: '#1c1c1e' },
-  blurb: {
-    fontSize: 12.5,
-    color: '#8e8e93',
-    marginTop: 8,
-    marginBottom: 16,
-    marginLeft: 4,
-    lineHeight: 17,
-  },
+
+  picker: { gap: space.sm },
 
   form: { flexDirection: 'row' },
   rail: { width: RAIL_W, height: nodeY(2) + FIELD_H / 2 },
@@ -415,7 +359,7 @@ const styles = StyleSheet.create({
     height: nodeY(2) - nodeY(0),
     borderLeftWidth: 2,
     borderStyle: 'dashed',
-    borderColor: RAIL,
+    borderColor: colors.border.onStage,
   },
   node: {
     position: 'absolute',
@@ -424,7 +368,8 @@ const styles = StyleSheet.create({
     height: DOT_R * 2,
     borderRadius: DOT_R,
     borderWidth: 2,
-    backgroundColor: '#ffffff',
+    borderColor: palette.white,
+    backgroundColor: colors.surface.stage,
   },
   comet: {
     position: 'absolute',
@@ -440,8 +385,8 @@ const styles = StyleSheet.create({
     height: DOT_R * 2,
     borderRadius: DOT_R,
     borderWidth: 3,
-    borderColor: '#ffffff',
-    shadowColor: '#000000',
+    borderColor: palette.ink,
+    shadowColor: palette.ink,
     shadowOpacity: 0.5,
     shadowRadius: 7,
     shadowOffset: { width: 0, height: 0 },
@@ -451,62 +396,49 @@ const styles = StyleSheet.create({
   fields: { flex: 1, gap: GAP },
   field: {
     height: FIELD_H,
-    // Plain row, not row-reverse — see the comment on StatePill's render in Field.
+    // Plain row, not row-reverse: see the comment on StatePill's render in Field.
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    backgroundColor: '#ffffff',
-    borderRadius: 14,
+    gap: space.sm + 2,
+    backgroundColor: 'transparent',
+    borderRadius: radius.md,
     borderWidth: 2,
-    borderColor: '#e5e5ea',
-    paddingHorizontal: 14,
+    borderColor: colors.border.onStage,
+    paddingHorizontal: space.md + 2,
   },
-  fieldNav: { borderColor: NAV },
-  fieldEditing: {
-    borderColor: EDIT,
-    shadowColor: EDIT,
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 4,
-  },
+  fieldNav: { backgroundColor: FIELD_ACTIVE, borderColor: palette.white },
+  fieldEditing: { backgroundColor: FIELD_ACTIVE, borderColor: EDIT },
   pulseRing: {
     position: 'absolute',
     top: -2,
     left: -2,
     right: -2,
     bottom: -2,
-    borderRadius: 16,
+    borderRadius: radius.md + 2,
     borderWidth: 3,
-    borderColor: NAV,
+    borderColor: palette.white,
   },
-  fieldMain: { flex: 1, gap: 2 },
+  fieldMain: { flex: 1, gap: space.xxs },
   fieldLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
-    color: '#8e8e93',
+    color: colors.text.onStage,
     letterSpacing: 0.3,
   },
   inputWrap: { marginLeft: -2 },
-  input: { fontSize: 16, color: '#1c1c1e', padding: 0 },
-
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 999,
+  input: {
+    fontSize: 16,
+    color: colors.text.onStage,
+    padding: 0,
+    paddingVertical: 2,
   },
-  pillText: { color: '#ffffff', fontSize: 11, fontWeight: '700' },
-  pillIdle: { backgroundColor: '#f2f2f7' },
-  pillIdleText: { color: '#aeaeb2', fontSize: 11, fontWeight: '700' },
-  caret: { width: 2, height: 12, borderRadius: 1, backgroundColor: '#ffffff' },
 
-  footnote: {
-    marginTop: 20,
-    fontSize: 12.5,
-    color: '#8e8e93',
-    lineHeight: 17,
+  statePill: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  pill: { alignSelf: 'center' },
+  caret: {
+    width: 2,
+    height: 14,
+    borderRadius: 1,
+    backgroundColor: EDIT,
   },
 });

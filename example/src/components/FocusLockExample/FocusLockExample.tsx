@@ -1,56 +1,39 @@
 import React from 'react';
-import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Focus } from 'react-native-external-keyboard';
-
-const variantBg: Record<string, string> = {
-  default: '#e5e5ea',
-  primary: '#007AFF',
-  danger: '#ff3b30',
-};
-const variantColor: Record<string, string> = {
-  default: '#000000',
-  primary: '#ffffff',
-  danger: '#ffffff',
-};
-
-const Btn = ({
-  title,
-  onPress,
-  variant = 'default',
-}: {
-  title: string;
-  onPress: () => void;
-  variant?: 'default' | 'primary' | 'danger';
-}) => (
-  <TouchableOpacity
-    style={[styles.btn, { backgroundColor: variantBg[variant] }]}
-    onPress={onPress}
-    accessibilityRole="button"
-  >
-    <Text style={[styles.btnText, { color: variantColor[variant] }]}>
-      {title}
-    </Text>
-  </TouchableOpacity>
-);
+import {
+  Button,
+  Legend,
+  Screen,
+  Stage,
+  StatusBanner,
+  UIText,
+  colors,
+  palette,
+  radius,
+  space,
+} from '../../ui';
 
 const FocusTrapContent = ({ onClose }: { onClose: () => void }) => (
   <View style={styles.overlay}>
     <Focus.Trap forceLock style={styles.dialog}>
       <View style={styles.dialogHeader}>
-        <Text style={styles.dialogTitle}>Focus Trapped</Text>
-        <Text style={styles.dialogSubtitle}>
+        <UIText accessibilityRole="header" variant="heading">
+          Focus trapped
+        </UIText>
+        <UIText variant="description" tone="secondary">
           Keyboard and screen reader focus is locked inside this area. The
-          background content is unreachable until dismissed.
-        </Text>
+          background content is unreachable until the dialog closes.
+        </UIText>
       </View>
       <View style={styles.dialogActions}>
-        <Btn
+        <Button
           title="Confirm"
           variant="primary"
           onPress={() => console.log('confirmed')}
         />
-        <Btn title="Cancel" variant="danger" onPress={onClose} />
+        <Button title="Cancel" variant="secondary" onPress={onClose} />
       </View>
     </Focus.Trap>
   </View>
@@ -61,34 +44,55 @@ export const FocusLockExample = () => {
 
   return (
     <Focus.Frame style={styles.flex}>
-      <SafeAreaView style={styles.flex}>
-        <View style={styles.screen}>
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>BACKGROUND CONTENT</Text>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Outside Button A</Text>
-              <Text style={styles.cardDesc}>
-                Reachable only when the trap is hidden
-              </Text>
-              <Btn title="Interact" onPress={() => console.log('A pressed')} />
-            </View>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Outside Button B</Text>
-              <Text style={styles.cardDesc}>
-                Also unreachable while trap is active
-              </Text>
-              <Btn title="Interact" onPress={() => console.log('B pressed')} />
-            </View>
-          </View>
+      <SafeAreaView style={styles.flex} edges={['bottom']}>
+        <Screen
+          scroll={false}
+          description="A dialog keeps keyboard and screen-reader focus inside until it closes. Open it, then press Tab."
+          contentStyle={styles.flex}
+        >
+          <Legend
+            items={[
+              {
+                label: 'focused',
+                color: colors.state.accent,
+                ringColor: palette.ink,
+              },
+              {
+                label: 'trapped area',
+                variant: 'ring',
+                color: palette.ink,
+              },
+              { label: 'unreachable', color: palette.navy },
+            ]}
+          />
 
-          <View style={styles.triggerSection}>
-            <Btn
-              title="Open Focus Trap"
-              variant="primary"
+          <Stage style={styles.stage}>
+            <View style={styles.cards}>
+              <BackgroundCard
+                title="Outside button A"
+                description="Reachable only while the dialog is closed"
+              />
+              <BackgroundCard
+                title="Outside button B"
+                description="Also unreachable while the trap is active"
+              />
+            </View>
+            <Button
+              title="Open focus trap"
+              variant="onStage"
               onPress={() => setShown(true)}
             />
-          </View>
-        </View>
+          </Stage>
+
+          <StatusBanner
+            active={shown}
+            message={
+              shown
+                ? 'Dialog open: Tab stays inside the trapped area'
+                : 'Dialog closed: Tab visits both buttons and Open'
+            }
+          />
+        </Screen>
 
         {shown && <FocusTrapContent onClose={() => setShown(false)} />}
       </SafeAreaView>
@@ -96,61 +100,56 @@ export const FocusLockExample = () => {
   );
 };
 
+const BackgroundCard = ({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) => (
+  <View style={styles.card}>
+    <UIText variant="bodyStrong" tone="onStage">
+      {title}
+    </UIText>
+    <UIText variant="caption" tone="onStageMuted">
+      {description}
+    </UIText>
+    <Button
+      title="Interact"
+      variant="onStage"
+      onPress={() => console.log(`${title} pressed`)}
+    />
+  </View>
+);
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  screen: {
-    flex: 1,
-    backgroundColor: '#f2f2f7',
-    padding: 16,
-    gap: 16,
-  },
-
-  section: { gap: 10 },
-  sectionLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#6b6b6b',
-    marginLeft: 4,
-    letterSpacing: 0.5,
-  },
-
+  stage: { flex: 1, justifyContent: 'space-between', gap: space.lg },
+  cards: { gap: space.md },
   card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
-    padding: 16,
-    gap: 6,
+    gap: space.sm,
+    padding: space.md + 2,
+    borderRadius: radius.md,
+    borderWidth: 2,
+    borderColor: colors.border.onStage,
   },
-  cardTitle: { fontSize: 16, fontWeight: '500', color: '#000000' },
-  cardDesc: { fontSize: 13, color: '#8e8e93', marginBottom: 4 },
-
-  triggerSection: {
-    marginTop: 'auto' as unknown as number,
-  },
-
-  btn: {
-    borderRadius: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-  },
-  btnText: { fontSize: 15, fontWeight: '600' },
 
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: colors.surface.stageDark,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
+    padding: space.xl,
   },
   dialog: {
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
-    padding: 24,
     width: '100%',
-    gap: 20,
+    gap: space.lg + 4,
+    padding: space.xl,
+    borderRadius: radius.lg,
+    borderWidth: 3,
+    borderColor: colors.state.accent,
+    backgroundColor: colors.surface.card,
   },
-  dialogHeader: { gap: 8 },
-  dialogTitle: { fontSize: 18, fontWeight: '700', color: '#000000' },
-  dialogSubtitle: { fontSize: 14, color: '#6b6b6b', lineHeight: 20 },
-  dialogActions: { gap: 10 },
+  dialogHeader: { gap: space.sm },
+  dialogActions: { gap: space.sm + 2 },
 });

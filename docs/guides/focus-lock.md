@@ -2,7 +2,9 @@
 
 `Focus.Frame` and `Focus.Trap` keep keyboard and screen-reader focus inside a region, such as a modal, a bottom sheet, or an overlay. This guide covers the two components, the strict iOS lock, and temporary unlocking.
 
-<!-- TODO: add focus-lock-ios.gif / focus-lock-android.gif to docs/images and a GIF table here -->
+| iOS | Android |
+| --- | --- |
+| <img src="../images/rnke-lock-ios.gif" height="400" alt="Native focus indicator on iOS" /> | <img src="../images/rnke-lock-android.gif" height="400" alt="Native focus indicator on Android" /> |
 
 ## How it works
 

@@ -16,20 +16,19 @@ import {
   type KeyboardFocusGuideProps,
 } from 'react-native-external-keyboard';
 import {
-  BLUEPRINT,
   BlueprintGrid,
-  BlueprintStage,
-} from '../Blueprint/Blueprint';
+  Legend,
+  Section,
+  Stage,
+  StatusBanner,
+  Toggle,
+  UIText,
+  colors,
+  palette,
+  space,
+} from '../../ui';
 
 const GROUP = 'guide-demo';
-
-const {
-  platinum: PLATINUM,
-  azure: AZURE,
-  ink: INK,
-  amber: AMBER,
-  grid: GRID_COLOR,
-} = BLUEPRINT;
 
 type Theme = {
   name: string;
@@ -54,37 +53,41 @@ type Theme = {
   redirect: string;
   token: string;
   tokenRing: string;
-  bannerOn: { bg: string; border: string; text: string };
-  accent: string;
-  legend: { focus: string; focusRing?: string; guide: string };
 };
 
-// Cyanotype: royal azure paper, white lines.
+// Cyanotype tokens from the UI kit; only the guide capsule veils are local to this demo.
 const THEME: Theme = {
   name: 'Cyanotype',
-  stage: AZURE,
-  grid: GRID_COLOR,
-  cell: { bg: 'transparent', border: 'rgba(255,255,255,0.75)', text: '#fff' },
-  focus: { bg: PLATINUM, border: '#fff', text: INK, tag: INK, ring: '#fff' },
+  stage: colors.surface.stage,
+  grid: colors.stage.grid,
+  cell: {
+    bg: 'transparent',
+    border: colors.border.onStage,
+    text: colors.text.onStage,
+  },
+  focus: {
+    bg: colors.state.focus,
+    border: colors.state.focusRing,
+    text: colors.text.primary,
+    tag: colors.text.primary,
+    ring: colors.state.focusRing,
+  },
   target: {
-    bg: 'rgba(7,7,7,0.5)',
-    border: '#fff',
-    text: '#fff',
-    tag: '#e6eafc',
+    bg: colors.surface.stageDark,
+    border: palette.white,
+    text: colors.text.onDark,
+    tag: colors.text.onStageMuted,
   },
   guide: {
     bg: 'rgba(7,7,7,0.42)',
-    border: 'rgba(255,255,255,0.85)',
-    text: '#fff',
-    divider: 'rgba(255,255,255,0.25)',
-    off: 'rgba(255,255,255,0.18)',
+    border: colors.text.onStageMuted,
+    text: colors.text.onDark,
+    divider: colors.border.onStageSubtle,
+    off: 'rgba(7,7,7,0.25)',
   },
-  redirect: AMBER,
-  token: '#fff',
-  tokenRing: INK,
-  bannerOn: { bg: '#e7ebfb', border: AZURE, text: '#243a9e' },
-  accent: AZURE,
-  legend: { focus: PLATINUM, focusRing: AZURE, guide: '#1d2e73' },
+  redirect: colors.state.accent,
+  token: palette.white,
+  tokenRing: palette.ink,
 };
 
 const PAD = 14;
@@ -217,32 +220,6 @@ const CellView = ({
   );
 };
 
-const Toggle = ({
-  label,
-  value,
-  onPress,
-}: {
-  label: string;
-  value: boolean;
-  onPress: () => void;
-}) => {
-  return (
-    <Pressable
-      accessibilityRole="switch"
-      accessibilityLabel={label}
-      accessibilityState={{ checked: value }}
-      onPress={onPress}
-      containerStyle={styles.toggle}
-      style={styles.toggleInner}
-    >
-      <Text style={styles.toggleLabel}>{label}</Text>
-      <View style={[styles.switchTrack, value && styles.switchTrackOn]}>
-        <View style={[styles.switchThumb, value && styles.switchThumbOn]} />
-      </View>
-    </Pressable>
-  );
-};
-
 // --- Screen ----------------------------------------------------------------------------------
 
 export const FocusGuideDemoScreen = () => {
@@ -356,20 +333,26 @@ export const FocusGuideDemoScreen = () => {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.description}>
+        <UIText variant="description" tone="secondary">
           K.Guide sends keyboard focus to a view you choose. Use a hardware
           keyboard.
-        </Text>
+        </UIText>
         <View style={styles.body}>
-          <View style={styles.legend}>
-            <Legend
-              color={THEME.legend.focus}
-              ring={THEME.legend.focusRing}
-              label="focused"
-            />
-            <Legend color={THEME.legend.guide} label="guide and its target" />
-            <Legend color={THEME.redirect} label="redirect" />
-          </View>
+          <Legend
+            items={[
+              {
+                label: 'focused',
+                color: colors.state.focus,
+                ringColor: palette.azure,
+              },
+              { label: 'guide and its target', color: palette.navy },
+              {
+                label: 'redirect',
+                color: colors.state.accent,
+                ringColor: palette.ink,
+              },
+            ]}
+          />
 
           <K.Order groupId={GROUP}>
             <View
@@ -496,22 +479,11 @@ export const FocusGuideDemoScreen = () => {
             </View>
           </K.Order>
 
-          <View
-            style={[styles.banner, trip?.redirected && styles.bannerOn]}
-            accessibilityLiveRegion="polite"
-          >
-            <View
-              style={[styles.bannerDot, trip?.redirected && styles.bannerDotOn]}
-            />
-            <Text
-              style={[
-                styles.bannerText,
-                trip?.redirected && styles.bannerTextOn,
-              ]}
-            >
-              {message}
-            </Text>
-          </View>
+          <StatusBanner
+            message={message}
+            active={!!trip?.redirected}
+            dotColor={colors.state.accent}
+          />
 
           <HorizontalDemo enabled={enabled} guide={guideInputs} />
           <VerticalDemo enabled={enabled} guide={guideInputs} />
@@ -520,24 +492,20 @@ export const FocusGuideDemoScreen = () => {
       <View style={styles.footer}>
         <K.GroupIdentifierProvider groupIdentifier="guide-demo-toggles">
           <View style={styles.toggles}>
-            <Toggle
-              label="Guide"
-              value={enabled}
-              onPress={() => setEnabled((v) => !v)}
-            />
+            <Toggle label="Guide" value={enabled} onValueChange={setEnabled} />
             <Toggle
               label="Screen reader"
               value={screenReader}
-              onPress={() => setScreenReader((v) => !v)}
+              onValueChange={setScreenReader}
             />
             <Toggle
               label="Hide guide"
               value={invisible}
-              onPress={() => {
+              onValueChange={(value) => {
                 LayoutAnimation.configureNext(
                   LayoutAnimation.Presets.easeInEaseOut
                 );
-                setInvisible((v) => !v);
+                setInvisible(value);
               }}
             />
           </View>
@@ -588,13 +556,9 @@ const HorizontalDemo = ({ enabled, guide }: HorizontalDemoProps) => {
   );
 
   return (
-    <View style={hs.section}>
-      <View style={hs.head}>
-        <Text style={hs.title}>Horizontal list</Text>
-        <Text style={hs.sub}>start ⇄ end</Text>
-      </View>
+    <Section title="Horizontal list" sub="start ⇄ end" style={hs.section}>
       <K.Order groupId={H_GROUP}>
-        <BlueprintStage style={hs.stage}>
+        <Stage style={hs.stage}>
           <ScrollView
             horizontal
             // Off-screen children stay mounted, so a guide can reach a target that is scrolled out of view.
@@ -630,9 +594,9 @@ const HorizontalDemo = ({ enabled, guide }: HorizontalDemoProps) => {
               );
             })}
           </ScrollView>
-        </BlueprintStage>
+        </Stage>
       </K.Order>
-    </View>
+    </Section>
   );
 };
 
@@ -691,13 +655,9 @@ const VerticalDemo = ({ enabled, guide }: VerticalDemoProps) => {
   );
 
   return (
-    <View style={vs.section}>
-      <View style={vs.head}>
-        <Text style={vs.title}>Vertical list</Text>
-        <Text style={vs.sub}>first ↕ last</Text>
-      </View>
+    <Section title="Vertical list" sub="first ↕ last" style={vs.section}>
       <K.Order groupId={V_GROUP}>
-        <BlueprintStage style={vs.stage}>
+        <Stage style={vs.stage}>
           <ScrollView
             // Off-screen children stay mounted, so a guide can reach a target that is scrolled out of view.
             removeClippedSubviews={false}
@@ -734,62 +694,14 @@ const VerticalDemo = ({ enabled, guide }: VerticalDemoProps) => {
               );
             })}
           </ScrollView>
-        </BlueprintStage>
+        </Stage>
       </K.Order>
-    </View>
-  );
-};
-
-const Legend = ({
-  color,
-  ring,
-  label,
-}: {
-  color: string;
-  ring?: string;
-  label: string;
-}) => {
-  return (
-    <View style={styles.legendItem}>
-      <View
-        style={[
-          styles.legendSwatch,
-          { backgroundColor: color },
-          ring ? [styles.legendRing, { borderColor: ring }] : null,
-        ]}
-      />
-      <Text style={styles.legendText}>{label}</Text>
-    </View>
+    </Section>
   );
 };
 
 const makeStyles = (t: Theme) =>
   StyleSheet.create({
-    banner: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 10,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: PLATINUM,
-      backgroundColor: PLATINUM,
-      paddingVertical: 12,
-      paddingHorizontal: 14,
-    },
-    bannerOn: {
-      borderColor: t.bannerOn.border,
-      backgroundColor: t.bannerOn.bg,
-    },
-    bannerDot: {
-      width: 10,
-      height: 10,
-      borderRadius: 5,
-      backgroundColor: '#a3a3a3',
-    },
-    bannerDotOn: { backgroundColor: t.redirect },
-    bannerText: { flex: 1, fontSize: 15, fontWeight: '600', color: INK },
-    bannerTextOn: { color: t.bannerOn.text },
-
     stage: { borderRadius: 18, backgroundColor: t.stage, overflow: 'hidden' },
     stageInner: { flex: 1, margin: PAD },
 
@@ -875,69 +787,26 @@ const makeStyles = (t: Theme) =>
       backgroundColor: 'transparent',
     },
     guideInvisible: { flex: 0, height: 1 },
-    root: { flex: 1, backgroundColor: '#fff' },
-    scroll: { flex: 1, backgroundColor: '#fff' },
-    content: { padding: 16, paddingBottom: 48 },
-    description: { fontSize: 14, color: '#555' },
-    body: { marginTop: 16, gap: 12 },
+    root: { flex: 1, backgroundColor: colors.surface.page },
+    scroll: { flex: 1, backgroundColor: colors.surface.page },
+    content: { padding: space.lg, paddingBottom: space.xxl },
+    body: { marginTop: space.lg, gap: space.md },
     footer: {
-      paddingHorizontal: 16,
-      paddingVertical: 10,
+      paddingHorizontal: space.lg,
+      paddingVertical: space.sm + 2,
       borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: '#e2e8f0',
-      backgroundColor: '#fff',
+      borderTopColor: colors.border.subtle,
+      backgroundColor: colors.surface.page,
     },
-    toggles: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+    toggles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
     hidden: { opacity: 0 },
     capsuleOff: { backgroundColor: t.guide.off },
-    toggle: {
-      borderRadius: 999,
-      borderWidth: 1,
-      borderColor: '#d4d4d4',
-      backgroundColor: PLATINUM,
-    },
-    toggleInner: {
-      paddingVertical: 6,
-      paddingLeft: 8,
-      paddingRight: 5,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-    },
-    toggleLabel: { fontSize: 12, fontWeight: '600', color: INK },
-    switchTrack: {
-      width: 30,
-      height: 18,
-      borderRadius: 9,
-      backgroundColor: '#b8b8b8',
-      padding: 2,
-    },
-    switchTrackOn: { backgroundColor: t.accent },
-    switchThumb: {
-      width: 14,
-      height: 14,
-      borderRadius: 7,
-      backgroundColor: '#fff',
-    },
-    switchThumbOn: { transform: [{ translateX: 12 }] },
-    legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
-    legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    legendRing: { borderWidth: 2 },
-    legendSwatch: { width: 10, height: 10, borderRadius: 5 },
-    legendText: { fontSize: 12, color: '#525252' },
   });
 
 const styles = makeStyles(THEME);
 
 const hs = StyleSheet.create({
-  section: { gap: 6, marginTop: 8 },
-  head: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-  },
-  title: { fontSize: 16, fontWeight: '700', color: INK },
-  sub: { fontSize: 12.5, color: '#5b5b63' },
+  section: { marginTop: space.sm },
   stage: { paddingVertical: PAD },
   scroll: { flexGrow: 0, marginHorizontal: -PAD },
   row: { gap: GAP, paddingHorizontal: PAD },
@@ -964,7 +833,7 @@ const hs = StyleSheet.create({
   textFocused: { color: THEME.focus.text },
   tag: {
     marginTop: 2,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.5,
     color: THEME.target.tag,
@@ -983,18 +852,11 @@ const hs = StyleSheet.create({
   },
   guideOff: { backgroundColor: THEME.guide.off },
   guideArrow: { fontSize: 16, fontWeight: '800', color: THEME.guide.text },
-  guideText: { fontSize: 10.5, fontWeight: '700', color: THEME.guide.text },
+  guideText: { fontSize: 11, fontWeight: '700', color: THEME.guide.text },
 });
 
 const vs = StyleSheet.create({
-  section: { gap: 6, marginTop: 8 },
-  head: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-  },
-  title: { fontSize: 16, fontWeight: '700', color: INK },
-  sub: { fontSize: 12.5, color: '#5b5b63' },
+  section: { marginTop: space.sm },
   stage: { paddingVertical: PAD, maxHeight: 250 },
   scroll: { flexGrow: 0 },
   column: { gap: GAP, paddingVertical: PAD },
@@ -1021,7 +883,7 @@ const vs = StyleSheet.create({
   textFocused: { color: THEME.focus.text },
   tag: {
     marginTop: 2,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.5,
     color: THEME.target.tag,
@@ -1040,5 +902,5 @@ const vs = StyleSheet.create({
   },
   guideOff: { backgroundColor: THEME.guide.off },
   guideArrow: { fontSize: 16, fontWeight: '800', color: THEME.guide.text },
-  guideText: { fontSize: 10.5, fontWeight: '700', color: THEME.guide.text },
+  guideText: { fontSize: 11, fontWeight: '700', color: THEME.guide.text },
 });

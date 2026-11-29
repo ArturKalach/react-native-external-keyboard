@@ -2,22 +2,30 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
   Animated,
   Easing,
+  Platform,
   StyleSheet,
-  ScrollView,
   Text,
   View,
-  type ViewStyle,
 } from 'react-native';
 import { Pressable } from 'react-native-external-keyboard';
 import type { BaseKeyboardViewType } from 'react-native-external-keyboard';
+import {
+  Pill,
+  Screen,
+  Stage,
+  UIText,
+  colors,
+  fontFamily,
+  palette,
+  radius,
+  space,
+  typography,
+} from '../../ui';
 
 type StopKey = 'jump' | 'skip' | 'target';
 
-const COLORS = {
-  jump: '#5856d6',
-  skip: '#8e8e93',
-  target: '#34c759',
-};
+/** Halo and focus mark: amber is 3.9:1 against the stage. */
+const FOCUS_MARK = colors.state.accent;
 
 // Fixed card metrics let us place the timeline rail / comet without measuring.
 const CARD_H = 96;
@@ -96,20 +104,17 @@ export const ProgrammaticFocusScreen = () => {
   };
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.screenContent}
-    >
-      <View style={styles.intro}>
-        <Text style={styles.introText}>
+    <Screen
+      description={
+        <UIText variant="description" tone="secondary">
           Pressing <Text style={styles.code}>Jump</Text> calls{' '}
-          <Text style={styles.code}>targetRef.current.focus()</Text> — keyboard
+          <Text style={styles.code}>targetRef.current.focus()</Text>: keyboard
           focus lands on the <Text style={styles.bold}>Target</Text>, skipping
           the stop that Tab would normally visit in between.
-        </Text>
-      </View>
-
-      <View style={styles.timeline}>
+        </UIText>
+      }
+    >
+      <Stage style={styles.timeline}>
         {/* Left rail: dashed line + a node per stop + the travelling comet. */}
         <View style={styles.rail}>
           <View style={styles.railLine} />
@@ -155,13 +160,13 @@ export const ProgrammaticFocusScreen = () => {
             badge={focused === 'target' ? '✓ Focused via focus()' : undefined}
           />
         </View>
-      </View>
+      </Stage>
 
-      <Text style={styles.footnote}>
+      <UIText variant="caption" tone="secondary">
         Tip: connect a keyboard and Tab through the buttons to feel the normal
         order, then press Jump to watch focus leap straight to the Target.
-      </Text>
-    </ScrollView>
+      </UIText>
+    </Screen>
   );
 };
 
@@ -175,16 +180,8 @@ const Node = ({
   top: number;
   active: boolean;
 }) => {
-  const color = COLORS[variant];
   return (
-    <View
-      style={[
-        styles.node,
-        { top, borderColor: color },
-        active && { backgroundColor: color, shadowColor: color },
-        active && styles.nodeActive,
-      ]}
-    >
+    <View style={[styles.node, { top }, active && styles.nodeActive]}>
       {variant === 'skip' && !active ? (
         <Text style={styles.nodeSkip}>✕</Text>
       ) : null}
@@ -213,7 +210,7 @@ const FocusCard = ({
   badge?: string;
   pulse?: Animated.Value;
 }) => {
-  const color = COLORS[variant];
+  const skip = variant === 'skip';
   const scale = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -225,24 +222,20 @@ const FocusCard = ({
     }).start();
   }, [focused, scale]);
 
-  const focusedCard: ViewStyle = focused
-    ? { borderColor: color, backgroundColor: '#ffffff', shadowColor: color }
-    : {};
-
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
       <Pressable
         ref={innerRef}
-        tintColor={color}
+        tintColor={FOCUS_MARK}
         onPress={onPress}
         onFocusChange={onFocusChange}
         defaultFocusHighlightEnabled={false}
-        haloCornerRadius={12}
+        haloCornerRadius={radius.md}
         style={({ pressed }) => [
           styles.card,
-          variant === 'skip' && styles.cardSkip,
-          focusedCard,
-          focused && styles.cardFocusedShadow,
+          skip && styles.cardSkip,
+          focused && skip && styles.cardSkipFocused,
+          focused && Platform.OS === 'android' && styles.cardFocusedAndroid,
           pressed && styles.cardPressed,
         ]}
       >
@@ -251,7 +244,6 @@ const FocusCard = ({
             pointerEvents="none"
             style={[
               styles.pulseRing,
-              { borderColor: color },
               {
                 opacity: pulse.interpolate({
                   inputRange: [0, 1],
@@ -275,19 +267,18 @@ const FocusCard = ({
             <Text
               style={[
                 styles.cardLabel,
-                variant === 'skip' && styles.cardLabelSkip,
-                focused && { color },
+                skip && !focused && styles.cardLabelSkip,
               ]}
             >
               {label}
             </Text>
-            <Text style={styles.cardHint}>{hint}</Text>
+            <Text
+              style={[styles.cardHint, skip && !focused && styles.cardHintSkip]}
+            >
+              {hint}
+            </Text>
           </View>
-          {badge ? (
-            <View style={[styles.badge, { backgroundColor: color }]}>
-              <Text style={styles.badgeText}>{badge}</Text>
-            </View>
-          ) : null}
+          {badge ? <Pill label={badge} tone="accent" /> : null}
         </View>
       </Pressable>
     </Animated.View>
@@ -295,21 +286,11 @@ const FocusCard = ({
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#f2f2f7' },
-  screenContent: { padding: 16 },
-
-  intro: {
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 18,
-  },
-  introText: { fontSize: 14, color: '#3c3c43', lineHeight: 20 },
-  bold: { fontWeight: '700', color: '#000000' },
+  bold: { fontWeight: '700', color: colors.text.primary },
   code: {
-    fontFamily: 'Courier',
+    fontFamily: fontFamily.mono,
     fontWeight: '700',
-    color: '#5856d6',
+    color: colors.text.accent,
     fontSize: 13,
   },
 
@@ -323,7 +304,7 @@ const styles = StyleSheet.create({
     height: nodeY(2) - nodeY(0),
     borderLeftWidth: 2,
     borderStyle: 'dashed',
-    borderColor: '#d1d1d6',
+    borderColor: colors.border.onStage,
   },
   node: {
     position: 'absolute',
@@ -332,17 +313,16 @@ const styles = StyleSheet.create({
     height: DOT_R * 2,
     borderRadius: DOT_R,
     borderWidth: 2,
-    backgroundColor: '#ffffff',
+    borderColor: palette.white,
+    backgroundColor: colors.surface.stage,
     alignItems: 'center',
     justifyContent: 'center',
   },
   nodeActive: {
-    shadowOpacity: 0.6,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 4,
+    borderColor: palette.ink,
+    backgroundColor: FOCUS_MARK,
   },
-  nodeSkip: { fontSize: 10, color: '#8e8e93', fontWeight: '700' },
+  nodeSkip: { fontSize: 11, color: palette.white, fontWeight: '700' },
 
   comet: {
     position: 'absolute',
@@ -357,8 +337,10 @@ const styles = StyleSheet.create({
     width: DOT_R * 2,
     height: DOT_R * 2,
     borderRadius: DOT_R,
-    backgroundColor: COLORS.target,
-    shadowColor: COLORS.target,
+    borderWidth: 2,
+    borderColor: palette.ink,
+    backgroundColor: FOCUS_MARK,
+    shadowColor: FOCUS_MARK,
     shadowOpacity: 0.9,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 0 },
@@ -369,29 +351,30 @@ const styles = StyleSheet.create({
   card: {
     height: CARD_H,
     justifyContent: 'center',
-    backgroundColor: '#ffffff',
-    borderRadius: 14,
+    backgroundColor: colors.surface.card,
+    borderRadius: radius.md,
     borderWidth: 2,
-    borderColor: 'transparent',
-    paddingHorizontal: 16,
+    borderColor: colors.surface.card,
+    paddingHorizontal: space.lg,
   },
   cardSkip: {
-    backgroundColor: '#ececf1',
+    backgroundColor: 'transparent',
     borderStyle: 'dashed',
-    borderColor: '#c7c7cc',
+    borderColor: colors.border.onStage,
   },
-  cardFocusedShadow: {
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 5,
+  cardSkipFocused: {
+    borderStyle: 'solid',
+    borderColor: colors.state.focusRing,
+    backgroundColor: colors.state.focus,
   },
+  cardFocusedAndroid: { borderColor: palette.ink },
   cardPressed: { opacity: 0.85 },
-  cardRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  cardText: { flex: 1, gap: 3 },
-  cardLabel: { fontSize: 17, fontWeight: '700', color: '#000000' },
-  cardLabelSkip: { color: '#8e8e93' },
-  cardHint: { fontSize: 12.5, color: '#8e8e93', lineHeight: 16 },
+  cardRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm + 2 },
+  cardText: { flex: 1, gap: space.xs },
+  cardLabel: { ...typography.title, fontSize: 17, color: colors.text.primary },
+  cardLabelSkip: { color: colors.text.onStage },
+  cardHint: { ...typography.caption, color: colors.text.accent },
+  cardHintSkip: { color: colors.text.onStageMuted },
 
   pulseRing: {
     position: 'absolute',
@@ -399,21 +382,8 @@ const styles = StyleSheet.create({
     left: -2,
     right: -2,
     bottom: -2,
-    borderRadius: 16,
+    borderRadius: radius.md + 2,
     borderWidth: 3,
-  },
-
-  badge: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-  },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '700' },
-
-  footnote: {
-    marginTop: 20,
-    fontSize: 12.5,
-    color: '#8e8e93',
-    lineHeight: 17,
+    borderColor: FOCUS_MARK,
   },
 });

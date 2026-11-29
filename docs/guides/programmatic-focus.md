@@ -4,7 +4,7 @@ Focus sometimes moves in response to app logic: after opening a panel, submittin
 
 | iOS | Android |
 | --- | --- |
-| <img src="../images/programatic-focus-ios.gif" height="400" alt="Programmatic focus on iOS" /> | <img src="../images/programatic-focus-android.gif" height="400" alt="Programmatic focus on Android" /> |
+| <img src="../images/rnke-programatic-focus-ios.gif" height="400" alt="Programmatic focus on iOS" /> | <img src="../images/rnke-programatic-focus-android.gif" height="400" alt="Programmatic focus on Android" /> |
 
 ## How it works
 

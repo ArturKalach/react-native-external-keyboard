@@ -4,7 +4,7 @@ Each platform draws its own indicator on the focused view: the halo on iOS and t
 
 | iOS | Android |
 | --- | --- |
-| <img src="../images/focus-styling-ios.gif" height="400" alt="Native focus indicator on iOS" /> | <img src="../images/focus-styling-android.gif" height="400" alt="Native focus indicator on Android" /> |
+| <img src="../images/rnke-native-focus-styling-ios.gif" height="400" alt="Native focus indicator on iOS" /> | <img src="../images/rnke-native-focus-styling-android.gif" height="400" alt="Native focus indicator on Android" /> |
 
 ## How it works
 

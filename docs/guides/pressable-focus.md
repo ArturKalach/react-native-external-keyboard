@@ -4,7 +4,7 @@ Keyboard-focusable components report focus through events and pass the focus sta
 
 | iOS | Android |
 | --- | --- |
-| <img src="../images/keyboard-pressable-ios.gif" height="400" alt="Pressable focus on iOS" /> | <img src="../images/keyboard-pressable-android.gif" height="400" alt="Pressable focus on Android" /> |
+| <img src="../images/rnke-focus-style-ios.gif" height="400" alt="Pressable focus on iOS" /> | <img src="../images/rnke-focus-style-android.gif" height="400" alt="Pressable focus on Android" /> |
 
 ## How it works
 

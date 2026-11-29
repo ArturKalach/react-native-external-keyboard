@@ -4,7 +4,7 @@ Physical keyboard support for React Native on iOS and Android, from focus manage
 
 | iOS | Android |
 | --- | --- |
-| <img src="../images/react-native-external-keyboard-ios.gif" height="400" alt="React Native External Keyboard on iOS" /> | <img src="../images/react-native-external-keyboard-android.gif" height="400" alt="React Native External Keyboard on Android" /> |
+| <img src="../images/rnke-ios.gif" height="400" alt="React Native External Keyboard on iOS" /> | <img src="../images/rnke-android.gif" height="400" alt="React Native External Keyboard on Android" /> |
 
 ## Compatibility
 

@@ -4,7 +4,7 @@ Keyboard focus follows the native view hierarchy by default. When the visual lay
 
 | iOS | Android |
 | --- | --- |
-| <img src="../images/focus-order-ios.gif" height="400" alt="Focus order on iOS" /> | <img src="../images/focus-order-android.gif" height="400" alt="Focus order on Android" /> |
+| <img src="../images/rnke-order-ios.gif" height="400" alt="Focus order on iOS" /> | <img src="../images/rnke-order-android.gif" height="400" alt="Focus order on Android" /> |
 
 ## How it works
 

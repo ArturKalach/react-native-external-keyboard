@@ -1,9 +1,5 @@
-import { Platform } from 'react-native';
-
-export const ANDROID_FOCUS_STYLE = Platform.select({
-  android: { borderWidth: 2, borderColor: '#007AFF', borderRadius: 12 },
-});
-
-export const ANDROID_SECONDARY_FOCUS_STYLE = Platform.select({
-  android: { borderWidth: 2, borderColor: '#000000', borderRadius: 12 },
-});
+// Focus styles live in the UI kit; kept here for the screens that import them from constants.
+export {
+  ANDROID_FOCUS_STYLE,
+  ANDROID_SECONDARY_FOCUS_STYLE,
+} from '../ui/tokens/focus';
