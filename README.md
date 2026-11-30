@@ -4,20 +4,22 @@
 # React Native External Keyboard
 
 <div>
-  <img align="right" width="35%" src="/.github/images/react-native-external-keyboard.gif" alt="Demo of navigating a React Native app with a physical keyboard — focus moving between buttons and inputs">
+  <img align="right" width="240" src="/.github/images/react-native-external-keyboard.gif" alt="Demo of navigating a React Native app with a physical keyboard — focus moving between buttons and inputs">
 </div>
 
 Physical keyboard support for React Native on iOS and Android, from focus management and key handling to platform features.
 
 This package is designed to improve physical keyboard UX via a set of tools:
-- **Keyboard focus** — focusable views, focus and blur events, `autoFocus`, and focus requests through a `ref`.
-- **Focus styling** — configurable iOS halo and Android default focus highlight, and styles driven by `focused` and `pressed` state.
-- **Focus order** — custom Tab and arrow-key paths based on links, indexes, or direction locks.
-- **Focus guide** — a `UIFocusGuide`-style redirect for iOS and Android: focus that enters an area moves on to a chosen view.
-- **Focus lock** — focus containment for modals, sheets, and overlays, including VoiceOver and TalkBack.
-- **Key events** — key-down and key-up handlers with key codes and modifier state.
-- **Focus groups** *(iOS)* — `focusGroupIdentifier` support for Tab navigation between groups.
-- **Text input** — configurable focus and blur behavior for text fields.
+- **Keyboard focus** — focus and blur events, `autoFocus`, and `focus()` calls.
+- **Focus styling** — iOS halo, Android highlight, and `focused` styles.
+- **Focus order** — custom Tab and arrow-key paths.
+- **Focus guide** — `UIFocusGuide`-style redirect to a chosen view.
+- **Focus lock** — focus containment for modals and overlays.
+- **Key events** — key-down and key-up handlers with modifiers.
+- **Focus groups** *(iOS)* — Tab navigation between groups.
+- **Text input** — focus and blur behavior for text fields.
+
+<br clear="right">
 
 ## Installation
 
