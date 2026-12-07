@@ -4,7 +4,7 @@ Physical keyboard support for React Native on iOS and Android, from focus manage
 
 | iOS | Android |
 | --- | --- |
-| <img src="./images/react-native-external-keyboard-ios.gif" height="400" alt="React Native External Keyboard on iOS" /> | <img src="./images/react-native-external-keyboard-android.gif" height="400" alt="React Native External Keyboard on Android" /> |
+| <img src="./images/rnke-ios.gif" height="400" alt="React Native External Keyboard on iOS" /> | <img src="./images/rnke-android.gif" height="400" alt="React Native External Keyboard on Android" /> |
 
 - [Getting started](#getting-started)
 - [Guides](#guides)
@@ -98,7 +98,7 @@ Upgrade notes, newest first: [Migration guide](./migration/migration.md).
 
 | Upgrade | Highlights |
 | :-- | :-- |
-| [0.13.x → 0.14.0](./migration/migration.md#migrating-to-0140-from-013x) | iOS: no unique focus group per view by default; opt-in `uniqueGroupIdentifier`; `Tab` moves between groups, `Ctrl + Tab` within; `K` names for every component |
+| [0.14.0 / 1.3.0 / 2.1.0](./migration/migration.md#migrating-to-0140--130--210) | iOS: no unique focus group per view by default; opt-in `uniqueGroupIdentifier`; `Tab` moves between groups, `Ctrl + Tab` within; `K` names for every component |
 | [0.9.1 → 1.0.0](./migration/migration.md#migrating-to-100-from-091) | Prop and type renames (`group` → `focusableWrapper`, `canBeFocused` → `focusable`), new ref methods, `K` namespace |
 | [0.9.0 → 0.9.1](./migration/migration.md#migrating-to-091-from-090) | `disabled` suppresses keyboard-triggered presses <!-- TODO: confirm — no `disabled` handling found in src/; iOS key-up calls onPress regardless --> |
 | [0.7.x → 0.8.0](./migration/migration.md#migrating-to-080-from-07x) | RN 0.83 / 0.84 type compatibility through the HOC |

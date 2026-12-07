@@ -4,7 +4,7 @@
 # React Native External Keyboard
 
 <div>
-  <img align="right" width="240" src="/.github/images/react-native-external-keyboard.gif" alt="Demo of navigating a React Native app with a physical keyboard — focus moving between buttons and inputs">
+  <img align="right" width="240" src="/.github/images/rnke-ios.gif" alt="Demo of navigating a React Native app with a physical keyboard — focus moving between buttons and inputs">
 </div>
 
 Physical keyboard support for React Native on iOS and Android, from focus management and key handling to platform features.

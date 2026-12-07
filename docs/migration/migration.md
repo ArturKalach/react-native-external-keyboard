@@ -2,7 +2,7 @@
 
 Migration notes are listed newest first. Each section only covers changes that need action — additive features are documented in the [component overview](../components/overview.md) and [API reference](../api/overview.md).
 
-- [0.13.x → 0.14.0](#migrating-to-0140-from-013x)
+- [0.14.0 / 1.3.0 / 2.1.0](#migrating-to-0140--130--210)
 - [0.9.1 → 1.0.0](#migrating-to-100-from-091)
 - [0.9.0 → 0.9.1](#migrating-to-091-from-090)
 - [0.7.x → 0.8.0](#migrating-to-080-from-07x)
@@ -10,19 +10,27 @@ Migration notes are listed newest first. Each section only covers changes that n
 
 ---
 
-## Migrating to 0.14.0 from 0.13.x
+## Migrating to 0.14.0 / 1.3.0 / 2.1.0
 
-0.14.0 includes a **breaking change** to iOS keyboard navigation: focusable views no longer
-generate a unique keyboard focus group for each component by default. It also extends the `K`
-namespace to every component ([New `K` namespace entries](#new-k-namespace-entries)), with no
-action needed.
+One release, published on each line of the [compatibility table](../getting-started/getting-started.md#compatibility):
+
+| React Native | Upgrade |
+| :-- | :-- |
+| ≤ 0.79 | 0.13.x → **0.14.0** |
+| 0.80 – 0.86 | 1.2.x → **1.3.0** |
+| ≥ 0.87 | 2.0.x → **2.1.0** |
+
+This release includes a **breaking change** to iOS keyboard navigation: focusable views no
+longer generate a unique keyboard focus group for each component by default. It also extends
+the `K` namespace to every component ([New `K` namespace entries](#new-k-namespace-entries)),
+with no action needed.
 
 ### Why it changed
 
 iOS has two levels of keyboard navigation. `Tab` and `Shift + Tab` move between focus groups,
 while `Ctrl + Tab` and `Ctrl + Shift + Tab` move between the elements inside a group.
 
-Until 0.13, every focusable view of this library was placed in its own generated group. As a
+Before these versions, every focusable view of this library was placed in its own generated group. As a
 result, `Tab` stopped at every single element, and the element-level shortcuts had nothing to
 move through. This is different from how the rest of iOS works, and an app that behaves
 differently from the system can confuse keyboard users.
@@ -30,19 +38,19 @@ differently from the system can confuse keyboard users.
 It could also limit system features that depend on the native grouping, such as automatic
 scrolling to the next focused component.
 
-0.14.0 follows the system behavior: views are no longer split into separate groups, so `Tab`
+The new versions follow the system behavior: views are no longer split into separate groups, so `Tab`
 moves between groups and `Ctrl + Tab` moves between elements, as users expect.
 
 ### What changed
 
 The old behavior is still available as the opt-in `uniqueGroupIdentifier` setting.
 
-| | 0.13 | 0.14 |
+| | Before | After |
 | :-- | :-- | :-- |
 | View without a `groupIdentifier` | Gets its own generated, unique `focusGroupIdentifier` | No id is generated; iOS applies its own grouping |
 | `uniqueGroupIdentifier` | Did not exist | New setting, default `false` |
 | Explicit `groupIdentifier` | Joins that group | Unchanged |
-| `orderIndex`, `orderForward` / `orderBackward` | Followed by `Tab` | Followed by `Ctrl + Tab`; `Tab` moves to the next group. With `uniqueGroupIdentifier`, followed by `Tab` as in 0.13 |
+| `orderIndex`, `orderForward` / `orderBackward` | Followed by `Tab` | Followed by `Ctrl + Tab`; `Tab` moves to the next group. With `uniqueGroupIdentifier`, followed by `Tab` as before |
 | Android | n/a | Unchanged (the setting is ignored) |
 
 `K.FocusGroup`'s `orderGroup` is now applied in JS: views inside it that have no
@@ -60,7 +68,7 @@ Apps without keyboard support, and all Android apps, see no difference.
 
 Choose one of the two options.
 
-#### Option 1: Keep the 0.13 behavior
+#### Option 1: Keep the previous behavior
 
 Add one line at startup:
 
@@ -107,7 +115,7 @@ Full explanation and examples: [Focus groups](../guides/keyboard-grouping.md).
 
 ### New `K` namespace entries
 
-Until 0.13, the `K` namespace held `K.Pressable`, `K.View`, and `K.Input`. From 0.14 it holds every
+Before these versions, the `K` namespace held `K.Pressable`, `K.View`, and `K.Input`. It now holds every
 component, and the docs use the `K` names. Root exports and older aliases keep working, so no
 change is needed.
 
@@ -127,10 +135,10 @@ New components, with a `K` name and a root export:
 | `K.Guide` | `KeyboardFocusGuide` | Focus redirection from an area to a chosen view |
 
 ```tsx
-// 0.13
+// Before
 import { KeyboardOrderFocusGroup, KeyboardFocusGroup } from 'react-native-external-keyboard';
 
-// 0.14, same components
+// After, same components
 import { K } from 'react-native-external-keyboard';
 // K.Order, K.FocusGroup
 ```

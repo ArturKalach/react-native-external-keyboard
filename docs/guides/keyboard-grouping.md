@@ -45,7 +45,7 @@ A view without a `groupIdentifier` follows the `uniqueGroupIdentifier` setting:
 
 A `groupIdentifier` always takes precedence, whether set on the view or inherited from an enclosing `K.GroupIdentifierProvider` or `K.FocusGroup`. For this reason, `uniqueGroupIdentifier` has no effect inside a named group.
 
-Until 0.13, every focusable view of this library was its own focus group. Since 0.14 the default is `false`, so iOS applies its own grouping ([migration notes](../migration/migration.md#migrating-to-0140-from-013x)).
+Before 0.14.0 / 1.3.0 / 2.1.0, every focusable view of this library was its own focus group. The default is now `false`, so iOS applies its own grouping ([migration notes](../migration/migration.md#migrating-to-0140--130--210)).
 
 The setting also decides which key follows [focus order](./focus-order.md#order-keys-on-ios). `K.Guide` is a `Tab` stop too and follows the same setting and scopes as the views around it.
 
@@ -130,7 +130,7 @@ A provider does not reach content mounted outside it, such as portal-based sheet
 | One `Tab` stop for a toolbar, grid, or palette | `K.GroupIdentifierProvider` with `groupIdentifier` |
 | One `Tab` stop with group focus events or a tint | `K.FocusGroup` with `groupIdentifier` |
 | Own `Tab` stop for every view in one region | `K.GroupIdentifierProvider uniqueGroupIdentifier` |
-| Own `Tab` stop for every view in the app, as in 0.13 | `Keyboard.configure({ uniqueGroupIdentifier: true })` |
+| Own `Tab` stop for every view in the app, as before 0.14.0 / 1.3.0 / 2.1.0 | `Keyboard.configure({ uniqueGroupIdentifier: true })` |
 | Content in a portal or a separate React root | `Keyboard.configure`, a provider does not reach it |
 
 ---
@@ -168,7 +168,7 @@ View props of `K.Pressable`, `K.View`, `K.Input`, `K.BaseView`, and `withKeyboar
 
 - [Focus order](./focus-order.md): order of views inside and across groups
 - [Component overview → K.GroupIdentifierProvider](../components/overview.md#kgroupidentifierprovider) and [K.FocusGroup](../components/overview.md#kfocusgroup)
-- [Migration: 0.13 to 0.14](../migration/migration.md#migrating-to-0140-from-013x): reasons for the new default
+- [Migration to 0.14.0 / 1.3.0 / 2.1.0](../migration/migration.md#migrating-to-0140--130--210): reasons for the new default
 
 ---
 

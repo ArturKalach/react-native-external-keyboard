@@ -37,7 +37,7 @@ Keyboard.configure({ uniqueGroupIdentifier: true });
 
 | Option | Type | Default | Description |
 | :-- | :-- | :-- | :-- |
-| `uniqueGroupIdentifier` | `boolean` | `false` | (iOS) Give every focusable view without a `groupIdentifier` its own generated focus group (the pre-0.14 behavior). Overridden by `K.GroupIdentifierProvider` and the view prop. See [Focus groups](../guides/keyboard-grouping.md#app-wide-default). |
+| `uniqueGroupIdentifier` | `boolean` | `false` | (iOS) Give every focusable view without a `groupIdentifier` its own generated focus group (the behavior before 0.14.0 / 1.3.0 / 2.1.0). Overridden by `K.GroupIdentifierProvider` and the view prop. See [Focus groups](../guides/keyboard-grouping.md#app-wide-default). |
 
 It is a plain module setting (type `ExternalKeyboardConfig`), so it also reaches portals and separate React roots. It does not re-render mounted views.
 
